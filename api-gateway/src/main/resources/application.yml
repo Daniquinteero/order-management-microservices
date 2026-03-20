@@ -1,0 +1,53 @@
+spring:
+  application:
+    name: api-gateway
+
+  cloud:
+    gateway:
+      server:
+        webmvc:
+          routes:
+            - id: customer-service-root
+              uri: http://customer-service:8081
+              predicates:
+                - Path=/customers
+              filters:
+                - SetPath=/api/customers
+
+            - id: customer-service-subpaths
+              uri: http://customer-service:8081
+              predicates:
+                - Path=/customers/**
+              filters:
+                - RewritePath=/customers/(?<segment>.*), /api/customers/$\{segment}
+
+            - id: product-service-root
+              uri: http://product-service:8082
+              predicates:
+                - Path=/products
+              filters:
+                - SetPath=/api/products
+
+            - id: product-service-subpaths
+              uri: http://product-service:8082
+              predicates:
+                - Path=/products/**
+              filters:
+                - RewritePath=/products/(?<segment>.*), /api/products/$\{segment}
+
+            - id: order-service-root
+              uri: http://order-service:8083
+              predicates:
+                - Path=/orders
+              filters:
+                - SetPath=/api/orders
+
+            - id: order-service-subpaths
+              uri: http://order-service:8083
+              predicates:
+                - Path=/orders/**
+              filters:
+                - RewritePath=/orders/(?<segment>.*), /api/orders/$\{segment}
+
+server:
+  port: 8080
